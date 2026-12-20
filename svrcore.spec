@@ -6,9 +6,9 @@ Summary:	svrcore library for secure PIN handling using NSS crypto
 Summary(pl.UTF-8):	Biblioteka svrcore do bezpiecznej obsługi PIN-ów przy użyciu NSS
 Name:		svrcore
 Version:	4.1.3
-Release:	1
+Release:	2
 License:	MPL v1.1 or GPL v2+ or LGPL v2.1+
-Group:		Development/Libraries
+Group:		Libraries
 Source0:	https://github.com/389ds/svrcore/archive/%{name}-%{version}/%{name}-%{version}.tar.gz
 # Source0-md5:	0700e2587b714582d3796becfa64a4ab
 URL:		https://github.com/389ds/svrcore
@@ -19,8 +19,8 @@ BuildRequires:	nspr-devel >= %{nspr_evr}
 BuildRequires:	nss-devel >= %{nss_evr}
 BuildRequires:	pkgconfig
 BuildRequires:	systemd-devel
-Requires:	nspr >= %{nspr_evr}
-Requires:	nss >= %{nss_evr}
+Requires:	nspr%{?_isa} >= %{nspr_evr}
+Requires:	nss%{?_isa} >= %{nss_evr}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -40,9 +40,9 @@ funkcje udostępniane przez bibliotekę NSS.
 Summary:	Header files for svrcore library
 Summary(pl.UTF-8):	Pliki nagłówkowe biblioteki svrcore
 Group:		Development/Libraries
-Requires:	%{name} = %{version}-%{release}
-Requires:	nspr-devel >= %{nspr_evr}
-Requires:	nss-devel >= %{nss_evr}
+Requires:	%{name}%{?_isa} = %{version}-%{release}
+Requires:	nspr-devel%{?_isa} >= %{nspr_evr}
+Requires:	nss-devel%{?_isa} >= %{nss_evr}
 
 %description devel
 Header files for svrcore library.
@@ -54,7 +54,7 @@ Pliki nagłówkowe biblioteki svrcore.
 Summary:	Static svrcore library
 Summary(pl.UTF-8):	Statyczna biblioteka svrcore
 Group:		Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
 
 %description static
 Static svrcore library.
@@ -68,11 +68,12 @@ Statyczna biblioteka svrcore.
 %build
 %{__libtoolize}
 %{__aclocal}
-%{__autoheader}
 %{__autoconf}
+%{__autoheader}
 %{__automake}
 %configure \
 	--with-systemd
+
 %{__make}
 
 %install
@@ -80,6 +81,10 @@ rm -rf $RPM_BUILD_ROOT
 
 %{__make} install \
 	DESTDIR=$RPM_BUILD_ROOT
+
+# obsoleted by pkg-config
+%{__rm} $RPM_BUILD_ROOT%{_libdir}/libsvrcore.la
+
 %clean
 rm -rf $RPM_BUILD_ROOT
 
@@ -95,7 +100,6 @@ rm -rf $RPM_BUILD_ROOT
 %files devel
 %defattr(644,root,root,755)
 %{_libdir}/libsvrcore.so
-%{_libdir}/libsvrcore.la
 %{_includedir}/svrcore.h
 %{_pkgconfigdir}/svrcore.pc
 
